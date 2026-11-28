@@ -27,7 +27,7 @@ if(NOT MAKINE_UI_ONLY)
 endif()
 
 project(MakineLauncher
-    VERSION 0.3.0.0
+    VERSION 0.3.1.0
     DESCRIPTION "Turkish Game Translation Platform"
     LANGUAGES CXX
 )

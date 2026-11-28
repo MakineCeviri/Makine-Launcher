@@ -174,6 +174,10 @@ public:
     /// capture see it ("yayında göster"). Idempotent; a no-op off Windows or before 2004.
     /// Returns whether the window is now in the asked state (false before Windows 10 2004).
     Q_INVOKABLE bool keepOutOfCapture(QObject* window, bool excluded = true);
+    /// A typeface the player picked for subtitles (overlayfonts.h) → {family} or {error} (Turkish).
+    Q_INVOKABLE QVariantMap importOverlayFont(const QUrl& file);
+    /// The families of the typefaces the player added, sorted.
+    Q_INVOKABLE QStringList overlayUserFonts() const;
 
     Q_INVOKABLE void answerAttach(int requestId, bool allow, bool remember);
     /// Qt logical global coordinates; the plugin receives physical pixels. width <= 0 means the user cancelled.

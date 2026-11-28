@@ -9,6 +9,7 @@
 #include "cdnconfig.h"
 #include "gameservice.h"
 #include "networksecurity.h"
+#include "overlayfonts.h"
 #include "pluginprocess.h"
 #include "pluginregistry.h"
 #include "pluginupdate.h"
@@ -172,6 +173,9 @@ QVariantMap sanitizeOverlayStyle(const QJsonObject& in)
     oneOf("position", {"bottom", "top", "region"});
     if (const QString font = in.value(u"font").toString(); !font.isEmpty())
         out.insert(QStringLiteral("font"), font.left(64));
+    number("fontWeight", 100, 900);
+    oneOf("animIn", {"fade", "slide", "pop", "none"});
+    oneOf("animChange", {"fade", "none"});
     number("sizePx", 10, 96);
     number("maxLines", 1, 8);
     color("textColor");
@@ -781,6 +785,19 @@ bool PluginManager::keepOutOfCapture(QObject* window, bool excluded)
     }
     qCDebug(lcPlugin) << "capture affinity not set, error" << error;
     return false;
+}
+
+QVariantMap PluginManager::importOverlayFont(const QUrl& file)
+{
+    const overlayfonts::Imported r = overlayfonts::import(file.isLocalFile() ? file.toLocalFile() : file.toString());
+    if (r.family.isEmpty()) return {{"error", r.error}};
+    qCInfo(lcPlugin) << "subtitle font added:" << r.family;
+    return {{"family", r.family}};
+}
+
+QStringList PluginManager::overlayUserFonts() const
+{
+    return overlayfonts::families();
 }
 
 QRect PluginManager::logicalRect(const QRect& physical) const

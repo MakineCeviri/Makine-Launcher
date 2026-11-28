@@ -260,10 +260,17 @@ neither do OBS, Discord streams or screenshots, unless `showOnStream` is true
 optional `pid` and `exe` of the running game. A running game outside the catalogue (an installed game the library knows without a translation, or the fullscreen D3D/Vulkan process in front, never a browser, chat app or Makine itself) is reported too, with `gameId` `exe:<exe>` and `catalog: false`; the catalogue game wins when both run.
 
 `overlay.show.style` (every key optional; the launcher falls back to its defaults):
-`preset` (`classic` · `contrast` · `band` · `minimal`), `font`, `sizePx`, `maxLines`,
+`preset` (`classic` · `contrast` · `band` · `minimal`), `font` (a family name: Windows' own
+fonts, the launcher's, or one the player added under Görünüm › Yazı tipi, which
+`overlayfonts.h` keeps in `<AppLocalData>/fonts`; never a path), `fontWeight` (100–900,
+default 600), `sizePx`, `maxLines`,
 `textColor`, `bandColor`, `bandOpacity` (0–1), `outlinePx`, `shadow` (bool),
 `widthPct` (of the region or screen), `marginPx`, `position` (`bottom` · `top` ·
-`region`), `showSource` (bool), `showOnStream` (bool), `boxX`/`boxY` (0–1, the box centre on the screen; wins over `position`).
+`region`), `showSource` (bool), `showOnStream` (bool), `boxX`/`boxY` (0–1, the box centre on the screen; wins over `position`),
+`animIn` (`fade` default · `slide` · `pop` · `none`: how the band appears; it fades out
+unless `none`), `animChange` (`fade` default: a new line fades in while the old one is
+gone at once · `none`). A line never crossfades over the previous one, and the band
+forgets its last line once hidden.
 
 **Launcher → plugin.** QML calls `PluginManager.invoke(id, method, params)` →
 `invoke(method, paramsJson)` in the plugin; the answer arrives as the

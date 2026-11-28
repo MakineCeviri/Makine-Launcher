@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "0.3.1-beta",
+      "date": "2026-11-28",
+      "title": "Altyazı senin gibi",
+      "summary": "Makine Live uzun oturumda çevirmeyi bırakmıyor, altyazı kutusu titremiyor; yazı tipini, rengini ve beliriş şeklini sen seçiyorsun.",
+      "changes": [
+        { "type": "fixed", "text": "Makine Live uzun oturumlarda 450-500 satır civarında çevirmeyi bırakıyordu; artık oturum ne kadar sürerse sürsün çevirmeye devam ediyor." },
+        { "type": "fixed", "text": "Yeni altyazı çıkarken bir an önceki diyalog görünüyordu, kutu da zaman zaman titriyordu; ikisi de giderildi." },
+        { "type": "new", "text": "Yazı tipi: bilgisayarındaki her yazı tipini seçebilir, kendi yazı tipi dosyanı (.ttf, .otf) ekleyebilirsin. Kalınlığı da sen belirlersin." },
+        { "type": "new", "text": "Renk: hazır renklerden birini seç ya da kendi renk kodunu yaz; bant rengi de aynı şekilde." },
+        { "type": "new", "text": "Altyazının beliriş şekli (yok, solma, kayma, büyüme) ve satırlar arasındaki geçiş (yumuşak ya da anında)." },
+        { "type": "improved", "text": "Daha iyi başlangıç ayarları: kutu seçtiğin alanın tam ortasında İngilizce altyazıyı örter (F8 ile istediğin yere taşınır), konsolda altyazı yayında da görünür, kısa satırlar en az 0,6 saniye ekranda kalır." }
+      ]
+    },
+    {
       "version": "0.3.0-beta",
       "date": "2026-11-24",
       "title": "Makine Live",
