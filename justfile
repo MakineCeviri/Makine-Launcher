@@ -117,9 +117,11 @@ release-static:
 
 # Distribution build against the installed Qt kit (dynamic). Use this when no
 # Qt static kit is present — release-static needs one compiled from source.
+# makine_live_plugin stages the Live package the ZIP and MSIX take: without it the
+# copy left from an earlier build ships (0.3.1's first MSIX carried Live 0.4.0).
 release-mingw:
     cmake --preset release-mingw
-    cmake --build --preset release-mingw --target MakineLauncher makine-elevate
+    cmake --build --preset release-mingw --target MakineLauncher makine-elevate makine-plugin-host makine_live_plugin
 
 # Run static release build
 run-static: release-static
