@@ -1,7 +1,8 @@
-Version 0.3.0 — Makine Live
+Version 0.3.1 — Subtitles your way
 
-• Makine Live is built in: it reads a game's English subtitle and writes the Turkish one over the game. Nothing is read before you press Start; images never leave your PC, only the recognised text goes to the server.
-• Play GTA VI on PS5 or Xbox with Turkish subtitles: PS Remote Play, chiaki, Asobi, the Xbox app, Greenlight or a capture card. (GTA VI is named only to identify the game; not affiliated with Rockstar Games.)
-• Subtitles where you want them: on this screen, on your TV (Makine TV) or in your phone's browser; plus a separate source for OBS.
-• Readable subtitles: dark band, outline and shadow; size, lines, colour and position with a live preview.
-• Plugins in every build; each runs in its own process and starts on first use.
+• Makine Live no longer stops translating 450-500 lines into a long session.
+• A new subtitle no longer flashes the previous line first, and the box no longer jitters.
+• Typeface: pick any font on your PC or add your own font file (.ttf, .otf); choose the weight too.
+• Colour: preset colours or any colour code; the band colour as well.
+• How a subtitle appears (none, fade, slide, grow) and how lines change (smooth or instant).
+• Better defaults: the box covers the English subtitle in the middle of the area you picked (move it with F8), console subtitles show on streams, short lines stay at least 0.6 seconds.
