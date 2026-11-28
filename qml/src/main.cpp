@@ -748,6 +748,7 @@ void logToFile(const QString& msg) {
 #include "services/settingsmanager.h"
 #include "services/backupmanager.h"
 #include "services/pluginmanager.h"
+#include "services/overlayfonts.h"
 #include "services/processscanner.h"
 #include "services/systemtraymanager.h"
 #include "services/integrityservice.h"
@@ -1041,6 +1042,7 @@ static void configureApplication(QGuiApplication& app)
     QFontDatabase::addApplicationFont(":/qt/qml/MakineLauncher/resources/fonts/InterDisplay-Bold.ttf");
     QFontDatabase::addApplicationFont(":/qt/qml/MakineLauncher/resources/fonts/MakineIcons.ttf");
     QFontDatabase::addApplicationFont(":/qt/qml/MakineLauncher/resources/fonts/MakineSymbols.ttf");
+    makine::overlayfonts::loadAll();   // the typefaces the player added for Makine Live's subtitles
 
     QString fontFamily = interDisplay >= 0 ? "Inter Display" : interRegular >= 0 ? "Inter" : "Segoe UI";
     QFont defaultFont(fontFamily, 10);

@@ -19,12 +19,16 @@ pragma ComponentBehavior: Bound
  * an approved line none. Text never shrinks: a line that would need more than
  * `maxLines` rows widens its band (up to `stretchWidth`) instead.
  *
- * Motion (`animate`): the band's size follows in 120 ms; a new line crossfades
- * over the old one in 120 ms. Appearing and disappearing are the window's.
+ * Motion (`animate`, style animChange): "fade" (default) brings a new line in over
+ * 120 ms while the old one is gone at once; "none" swaps it. The band takes its
+ * new size at once: the old line never shows through a crossfade, and a band that
+ * grew and shrank under a changing line read as jitter (player feedback,
+ * 2026-11-28). Appearing and disappearing are the window's; resetTransition()
+ * (the window, once it is hidden) makes the next line a first one.
  *
  * `style` keys (all optional; docs/plugins/README.md overlay.show.style):
- * preset band · contrast · classic · minimal, font, sizePx, maxLines,
- * textColor, bandColor, bandOpacity, outlinePx, shadow, showSource.
+ * preset band · contrast · classic · minimal, font, fontWeight, sizePx, maxLines,
+ * textColor, bandColor, bandOpacity, outlinePx, shadow, showSource, animChange.
  * `lines`: [{text, sourceText?, kind?, label?}]; kind "verified" = approved; label is the
  * speaker (one entry per speaker), untranslated, inline before the text in the quieter
  * colour ("Jason: Ne oldu?"), as in the game's own subtitles.
@@ -82,6 +86,7 @@ Item {
     readonly property bool shadow: _pick("shadow", true)
     readonly property bool showSource: _pick("showSource", false)
     readonly property string fontFamily: _pick("font", "") !== "" ? _pick("font", "") : "Inter Display"
+    readonly property int fontWeight: Math.max(100, Math.min(900, Math.round(_pick("fontWeight", 600))))
 
     readonly property var shownLines: (lines && lines.length > 0)
                                       ? lines.slice(Math.max(0, lines.length - maxLines)) : []
@@ -97,7 +102,7 @@ Item {
         id: metrics
         font.family: block.fontFamily
         font.pixelSize: block._baseSize
-        font.weight: Font.DemiBold
+        font.weight: block.fontWeight
     }
     readonly property real _usualInner: Math.max(120, maxWidth - 2 * _padX - 2 * gutter)
     readonly property real _widestInner: Math.max(_usualInner, stretchWidth - 2 * _padX - 2 * gutter)
@@ -120,26 +125,26 @@ Item {
     readonly property real _padY: Math.round(12 * Math.max(1, _baseSize / 28))
     // Room around the band for its shadow and the outline
     readonly property real gutter: 14
-    readonly property int _anim: animate ? 120 : 0
+    readonly property int _anim: animate && _pick("animChange", "fade") !== "none" ? 120 : 0
 
     implicitWidth: band.width + 2 * gutter
     implicitHeight: band.height + 2 * gutter
 
-    // The previous lines, fading out under the new ones (crossfade)
-    property var _ghostLines: []
+    // A new line while one is up fades in; the first line after a hide does not (the window's appearing does that)
     property var _lastLines: []
     onShownLinesChanged: {
-        if (_anim > 0 && _lastLines.length > 0 && JSON.stringify(_lastLines) !== JSON.stringify(shownLines)) {
-            _ghostLines = _lastLines
-            crossfade.restart()
-        }
+        if (_anim > 0 && _lastLines.length > 0 && JSON.stringify(_lastLines) !== JSON.stringify(shownLines))
+            lineIn.restart()
         _lastLines = shownLines
     }
-    ParallelAnimation {
-        id: crossfade
-        NumberAnimation { target: current; property: "opacity"; from: 0; to: 1; duration: block._anim; easing.type: Easing.OutCubic }
-        NumberAnimation { target: ghost; property: "opacity"; from: 1; to: 0; duration: block._anim; easing.type: Easing.OutCubic }
-        onFinished: block._ghostLines = []
+    function resetTransition() {
+        lineIn.stop()
+        current.opacity = 1
+        _lastLines = []
+    }
+    NumberAnimation {
+        id: lineIn
+        target: current; property: "opacity"; from: 0; to: 1; duration: block._anim; easing.type: Easing.OutCubic
     }
 
     // Soft shadow under the band (Live: blur 18, 0.35, a little below)
@@ -161,8 +166,6 @@ Item {
         height: current.height + 2 * block._padY
         radius: 10
         color: Qt.rgba(block.bandColor.r, block.bandColor.g, block.bandColor.b, block.bandOpacity)
-        Behavior on width { NumberAnimation { duration: block._anim; easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: block._anim; easing.type: Easing.OutCubic } }
 
         // A split line: which part this is, quietly in the corner
         Text {
@@ -191,7 +194,6 @@ Item {
         }
     }
 
-    Lines { id: ghost; model: block._ghostLines; opacity: 0 }
     Lines { id: current; model: block.shownLines }
 
     // A stack of subtitle entries, centred on the band
@@ -217,7 +219,7 @@ Item {
                     text: entry.modelData.text || ""
                     label: entry.modelData.label || ""
                     pixelSize: block.sizePx
-                    weight: Font.DemiBold
+                    weight: block.fontWeight
                     color: block.textColor
                     innerMax: entry._innerMax
                 }

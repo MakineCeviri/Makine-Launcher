@@ -17,10 +17,15 @@ pragma ComponentBehavior: Bound
  * original line; the default once a region is known) · bottom · top. Text is
  * 28 px at 1080p and scales with the screen.
  *
- * `shown` (not `visible`) is what the owner drives: appearing is 160 ms of
- * opacity and a 6 px rise, disappearing 200 ms; instant with animations off.
- * The window keeps one width while it is up, so a new line only moves the band
- * inside it (no native resize per line).
+ * `shown` (not `visible`) is what the owner drives. Appearing follows style
+ * animIn: "fade" (default: 160 ms of opacity and a 6 px rise), "slide" (rises
+ * from a little lower), "pop" (grows from 92 %), "none"; disappearing is 200 ms
+ * of opacity (none: at once); instant with the launcher's animations off. Shown
+ * again while it fades out, it comes back from where the fade got to. Once it is
+ * hidden the band forgets its last line, so the next one never starts with the
+ * previous dialogue on it.
+ * The window keeps one width while it is up and its height only grows until it
+ * hides, so a new line only moves the band inside it (no native resize per line).
  *
  * Click-through, never takes focus, and kept out of screen capture
  * (PluginManager.keepOutOfCapture: WDA_EXCLUDEFROMCAPTURE) so a plugin that
@@ -49,8 +54,9 @@ Window {
     // the overlay is visible to capture (exclusion failed, or "Yayında göster"), the band
     // goes just above the region instead of over the line being read.
     property bool regionIsRead: false
-    property bool _excluded: true
-    readonly property bool _above: regionIsRead && _inRegion && (!_excluded || _showOnStream)
+    // Exclusion asked for and refused (before Windows 10 2004): kept, so the band does not move between lines
+    property bool _excludeFailed: false
+    readonly property bool _above: regionIsRead && _inRegion && (_excludeFailed || _showOnStream)
 
     // overlay.setMovable: drag to place; the new place is kept and reported (overlayMoved)
     property bool movable: false
@@ -69,6 +75,8 @@ Window {
 
     readonly property bool _subtitle: lines && lines.length > 0
     readonly property bool _animate: Dimensions.animFast > 0
+    readonly property string _animIn: _style("animIn", "fade")
+    readonly property bool _animateIn: _animate && _animIn !== "none"
 
     function _style(key, fallback) {
         const s = overlayStyle || {}
@@ -116,8 +124,12 @@ Window {
         return Math.max(subtitle.implicitHeight, rows * lineH + 2 * subtitle._padY + 2 * subtitle.gutter)
     }
 
+    // The tallest room this showing needed: a shorter next line does not shrink the window (back to 0 once hidden)
+    property real _heldHeight: 0
+    on_RoomHeightChanged: if (visible) _heldHeight = Math.max(_heldHeight, _roomHeight)
+
     width: _subtitle ? Math.round(_stretch) : Math.max(200, textItem.implicitWidth + 28)
-    height: _subtitle ? Math.round(_roomHeight) : textItem.implicitHeight + 20
+    height: _subtitle ? Math.round(Math.max(_roomHeight, _heldHeight)) : textItem.implicitHeight + 20
 
     x: _placed ? _place.x
        : _boxed && _subtitle ? Math.round(_screenRect.x + _style("boxX", 0.5) * _screenRect.width - width / 2)
@@ -133,15 +145,23 @@ Window {
        : _base.y + _base.height - height - _marginPx + subtitle.gutter
 
     // ── Appear / disappear ──
+    // Where the band starts from as it appears (style animIn)
+    readonly property real _riseFrom: !_animateIn ? 0 : _animIn === "slide" ? Math.round(28 * subtitle.textScale)
+                                    : _animIn === "pop" ? 0 : 6
+    readonly property real _scaleFrom: _animateIn && _animIn === "pop" ? 0.92 : 1
+    readonly property int _inMs: !_animateIn ? 0 : _animIn === "slide" ? 220 : _animIn === "pop" ? 200 : 160
+
     onShownChanged: {
         if (shown) {
             hideAnim.stop()
             if (!visible) {
                 content.opacity = 0
-                rise.y = 6
+                rise.y = _riseFrom
+                grow.xScale = grow.yScale = _scaleFrom
                 visible = true
-                showAnim.restart()
             }
+            // From where it is: a band shown again while it faded out comes back to full, never stays half-faded
+            showAnim.restart()
         } else if (visible) {
             showAnim.stop()
             hideAnim.restart()
@@ -149,9 +169,10 @@ Window {
     }
     // Out of screen capture once it has a native window (and again if the style changes)
     function _applyCapture() {
-        if (visible && typeof PluginManager !== "undefined" && PluginManager)
-            _excluded = PluginManager.keepOutOfCapture(overlayWindow, regionIsRead && !_showOnStream)
-                        && regionIsRead && !_showOnStream
+        if (!visible || typeof PluginManager === "undefined" || !PluginManager) return
+        const want = regionIsRead && !_showOnStream
+        const ok = PluginManager.keepOutOfCapture(overlayWindow, want)
+        if (want && !ok) _excludeFailed = true
     }
     onVisibleChanged: _applyCapture()
     on_ShowOnStreamChanged: _applyCapture()
@@ -159,19 +180,33 @@ Window {
 
     ParallelAnimation {
         id: showAnim
-        NumberAnimation { target: content; property: "opacity"; to: 1; duration: overlayWindow._animate ? 160 : 0; easing.type: Easing.OutCubic }
-        NumberAnimation { target: rise; property: "y"; to: 0; duration: overlayWindow._animate ? 160 : 0; easing.type: Easing.OutCubic }
+        NumberAnimation { target: content; property: "opacity"; to: 1; duration: overlayWindow._inMs; easing.type: Easing.OutCubic }
+        NumberAnimation { target: rise; property: "y"; to: 0; duration: overlayWindow._inMs; easing.type: Easing.OutCubic }
+        NumberAnimation { target: grow; properties: "xScale,yScale"; to: 1; duration: overlayWindow._inMs; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
     }
     SequentialAnimation {
         id: hideAnim
-        NumberAnimation { target: content; property: "opacity"; to: 0; duration: overlayWindow._animate ? 200 : 0; easing.type: Easing.OutCubic }
-        ScriptAction { script: overlayWindow.visible = false }
+        NumberAnimation { target: content; property: "opacity"; to: 0; duration: overlayWindow._animateIn ? 200 : 0; easing.type: Easing.OutCubic }
+        ScriptAction {
+            script: {
+                overlayWindow.visible = false
+                overlayWindow._heldHeight = 0
+                subtitle.resetTransition()
+            }
+        }
     }
 
     Item {
         id: content
         anchors.fill: parent
-        transform: Translate { id: rise }
+        transform: [
+            Scale {
+                id: grow
+                origin.x: content.width / 2
+                origin.y: subtitle.y + subtitle.height / 2
+            },
+            Translate { id: rise }
+        ]
 
         // ── Single text under the region ──
         Rectangle {

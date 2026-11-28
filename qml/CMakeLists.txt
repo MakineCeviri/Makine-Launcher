@@ -118,6 +118,7 @@ set(BACKEND_SOURCES
     src/services/crashreporter.cpp
     src/services/networksecurity.cpp
     src/services/pluginmanager.cpp
+    src/services/overlayfonts.cpp
     src/services/pluginmanifest.cpp
     src/services/plugininstaller.cpp
     src/services/pluginprocess.cpp
@@ -164,6 +165,7 @@ set(BACKEND_HEADERS
     src/services/apppaths.h
     src/services/profiler.h
     src/services/pluginmanager.h
+    src/services/overlayfonts.h
     src/services/pluginmanifest.h
     src/services/plugininstaller.h
     src/services/pluginprocess.h
@@ -230,6 +232,8 @@ qt_add_qml_module(MakineLauncher
         qml/screens/CommunityScreen.qml
         qml/screens/live/MakineLiveScreen.qml
         qml/screens/live/AppearanceSection.qml
+        qml/screens/live/ColorSwatches.qml
+        qml/screens/live/FontPicker.qml
         qml/screens/live/CodeField.qml
         qml/screens/live/LiveFold.qml
         qml/screens/live/LiveStep.qml
