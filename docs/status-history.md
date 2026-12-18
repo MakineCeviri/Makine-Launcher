@@ -1,4 +1,6 @@
-# Makine-Launcher — Claude bağlamı
+# Status log (moved from `.claude/CLAUDE.md`, 2026-12-18)
+
+Release-by-release status notes, newest context first in `docs/handoff-2026-11-24.md`. Kept verbatim.
 
 <!-- Build, mimari, kurallar, tuzaklar → proje kökündeki CLAUDE.md (o da her oturum yüklenir; burada tekrarlama). -->
 
@@ -8,15 +10,12 @@
 > **0.2.4-beta (2026-10-27):** GitHub Releases'ta (ZIP, etiket `v0.2.4-beta` → `b86a5eb`, Makine-Companion `08f33f5` ile; temiz profil ilk açılışı denendi). MSIX 0.2.4.0 Partner Center'da Submission 8, 27 Ekim'de sertifikasyonda (Yenilikler metni TR/EN ve sertifikasyon notu girildi). Sonraki gönderimde TR mağaza girişi: açıklamadaki "tamamen açık kaynaklı" → "açık kaynak" ve Makine/Topluluk satırları, özellik "Tamamen açık kaynaklı (AGPL-3.0) altyapı…" → "Açık kaynak (AGPL-3.0) altyapı: kodu herkes inceleyebilir; şeffaf ve güvenli.", ek lisans koşullarına Makine'nin kapalı kaynak bileşen olduğu (AGPL madde 7 ek izni) — 8 kilitlendiği için girilemedi. CDN `launcher.json`: latest 0.2.4-beta, store 0.2.3-beta; Store yayımlayınca `just launcher-json 0.2.4-beta 0.2.4-beta` + Assets push, sitede `destek.ts` `RELEASE.current`. Kurulum programı hazırda: Makine-Setup `dist/Makine-Launcher-Setup-0.2.4-beta.exe` (yerel, yayımlanmadı).
 > **0.2.5-beta (2026-10-30):** GitHub Releases'ta (ZIP, etiket `v0.2.5-beta`, Makine-Companion `1d8304f` ile; temiz profil ilk açılışı denendi: karşılama → oyunlar → tercihler → ana sayfa). İçerik: alt klasördeki exe (`fingerprint.exePaths`, "Değiştir" 4 seviye yukarı), index.json `soon` bölümü = "Yakında" (sayımlar `patchCount` ile Yakında'yı saymaz), ApexYama/Hangar kalktı, Sentry düzeltmeleri (`docs/telemetry.md` 2026-10-30), Ctrl+Q, kaldırma/deneme temizliği arka planda, çıkışta işçi sonuçları teslim. Store'da da 0.2.5.0 yayında (30 Ekim 18:31 UTC; 2 Kasım'da `displaycatalog` paketi `Makineeviri.MakineAI_0.2.5.0` gösterdi); CDN `launcher.json`: latest + store 0.2.5-beta (2 Kasım, Assets `9372773`). **Bundan sonra Store yayımlayınca yalnız** `just launcher-json <latest> <store>` + Assets push: Assets'in `sync-r2.yml`'i launcher.json değişince Makine-WEB deploy'unu tetikler, site sürümü oradan okur (`destek.ts` elle değişmez), MakineAI de aynı dosyadan okur. Store'un gerçekten yayımladığını görmek: `curl -s "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NQMT44PRWHG&market=TR&languages=tr-tr" | grep -o 'MakineAI_[0-9.]*'`.
 > **Makine (yoldaş, 2026-10-27):** ana sayfada kendi köşesinde, başka sayfalarda kenar çubuğunda, istenirse masaüstünde süzülen robot; yerler arasında uçar. **Kapalı kaynak:** özel depo `MakineCeviri/Makine-Companion` (`C:\Workspace\Makine\Makine-Companion`, tescilli lisans), launcher yanında bulursa bağlar; ayrıntı o deponun `docs/companion.md`'si. Motor/çizim/pencere kodu bu depoya girmez (`.gitignore` korur); sitedeki (Makine-WEB) Makine aynı prototipten çıkacak, sırada o var.
-> **Sahibinde:** Store gönderimi (Partner Center — MSIX yükleme + mağaza girişi CSV'si).
+
 > **Eski depo:** Makine-Launcher-Dev arşivli (read-only yedek, 2026-05-20).
+
+## Operational pointers
 
 - **Telemetri:** iki kanal — sayım (`/api/v2/telemetry` → D1) + Sentry `makineceviri/makine-launcher` (Sponsored Team, 50K/ay) · günlük körlük bekçisi (`main`'deki iş akışı) · `just telemetry-check` / `just telemetry-watch` · ayrıntı `docs/telemetry.md`.
 - **Operasyonel notlar** (kimlik bilgisi düzeni, D1, push takılması, Sentry kotası…) → auto-memory (`MEMORY.md` dizini her oturum yüklenir).
 - **Eski ekip notları** (`.makine` paketleme + R2/D1/CDN yayın süreci, MSIX kimlik/sürümleme, encryption key değişmezliği, Sentry sessiz hata modları — 20 not) → brain `team-memory` katmanı. SCFramework'te öğrenilen Qt tuzakları (`qt-automoc-stale-cache`, `qt-extra-column-proxy-pattern`) burada da ısırır — konuyu ara.
 - Yeni öğrenilen → bu dosyaya, kök `CLAUDE.md`'ye ya da `docs/`'a yaz, sonra `bash C:/Workspace/ops/cedra-brain/refresh-brain.sh Makine-Launcher`.
-
-## Bu projede açık araçlar
-- **Skill'ler** (`.claude/settings.local.json` yalnız burada açar): `/build` `/test` `/verify` `/format` `/lint` · `/inspect` `/ui-check` `/security-scan` `/deps` `/makine-doctor` · `/changelog` `/manifest-check` `/scan-refs` · `/deploy` `/run` `/release-prep` `/perf-check` (son dördü kullanıcı-tetikli). Qt API: `qt-*` skill'leri (qt-development-skills eklentisi bu projede açık).
-- **Agent'lar:** `core-dev` (C++ core, CMake, vcpkg) · `ui-dev` (QML, servisler, tema) · `qa` (yayın öncesi build → test → lint, salt okunur).
-- **Korumalar:** `post-edit-check.sh` (QML/C++/CMake düzenlemelerinde otomatik denetim) → git `pre-commit` → `pre-push`. Secret dosyaları (`.env*`, `encryption_key.h`, `scripts/certs/**`, `*.pem` `*.pfx` `*.key` `*.p12`, `credentials.json`) okunmaz, yazılmaz.
