@@ -28,7 +28,6 @@ Moved out of `CLAUDE.md` so they load only when code is touched. Qt/MinGW setup:
 | QML | A `Shape` on `Shape.CurveRenderer` (Qt 6.11) | Draws nothing after the window is minimized or hidden and shown again, until its path changes — `main.cpp` `reviveCurveShapes` flips every such Shape's renderer on restore; keep new curve Shapes under the window's content item |
 | QML | A parent's `visible` bound to its children's `visible` | Reading `visible` gives the effective value: once the parent hides, the children read hidden and it never shows again — derive it from the data (`HomePage.qml` `heroRow`) |
 | QML | `QV4_MM_AGGRESSIVE_GC` is a V4 debug switch (a full GC on every JS allocation) | Never set it: up to 0.1.5 `main.cpp` did, and every JS-heavy binding ran 100–300× slower (2 s freezes) |
-| vcpkg | Manifest mode | Classic mode only (`VCPKG_MANIFEST_MODE=OFF`), triplet `x64-mingw-dynamic` |
 | Qt | Every `*.lnk` is read as a shell shortcut | A game data file named `.lnk` (Nioh) "does not exist", has size 0, `QDir::Files` skips it — use `rawfile.h` for game/package files |
 | MinGW libstdc++ | Paths past MAX_PATH | File I/O needs the `\\?\` form (long paths are off by default; `mkpkformat.h` `io_path`); `fs::remove_all` never returns on such a tree, and directory iterators list entries that are not there below a `\\?\` root — delete with Qt, or walk with `FindFirstFileW` (`crash_recovery.cpp`) |
 | Qt | `emit` is a macro | A C struct field or function named `emit` in a header Qt code includes breaks the build (`abi.h` uses `emit_event`) |
